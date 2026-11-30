@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLIPER — Auto Service / Премиальный уход за автомобилем</title>
+  <meta name="description" content="FLIPER — автосервис премиального уровня. Диагностика, детейлинг, техническое обслуживание. Чёрно-оранжевая эстетика, инженерная точность." />
+
+  <style>
+    /* ============================================================
+       RESET & BASE
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0a0a;
+      --off-black: #111111;
+      --charcoal: #1a1a1a;
+      --gray: #6b6b6b;
+      --light-gray: #d4d4d4;
+      --white: #f5f5f0;
+      --pure-white: #ffffff;
+      --orange: #ff5c00;
+      --orange-bright: #ff8a3d;
+      --orange-dim: #b84a10;
+      
+      --font-display: Arial, Helvetica, sans-serif;
+      --font-body: Arial, Helvetica, sans-serif;
+      
+      --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    html { 
+      scroll-behavior: smooth;
+      overflow-y: scroll; 
+      scrollbar-gutter: stable both-edges; 
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .no-scroll { overflow: hidden !important; }
+
+    ::selection { background: var(--orange); color: var(--black); }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    
+    section[id] { scroll-margin-top: 100px; }
+
+    /* ============================================================
+       АНИМАЦИИ ПОЯВЛЕНИЯ
+       ============================================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+      will-change: opacity, transform;
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+    .delay-3 { transition-delay: 0.3s; }
+
+    /* ============================================================
+       TOAST NOTIFICATION
+       ============================================================ */
+    .toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      background: #111111;
+      border: 1px solid var(--orange);
+      border-left: 4px solid var(--orange);
+      padding: 16px 24px;
+      border-radius: 8px;
+      z-index: 30000;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transform: translateX(120%);
+      transition: transform 0.4s var(--ease), opacity 0.4s var(--ease);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(0); opacity: 1; pointer-events: auto; }
+    .toast__title { font-size: 1rem; font-weight: 700; color: var(--pure-white); }
+    .toast__text { font-size: 0.9rem; color: var(--light-gray); }
+    .toast__text strong { color: var(--orange); }
+
+    /* ============================================================
+       NAVIGATION
+       ============================================================ */
+    .nav__logo {
+      position: fixed;
+      top: 24px; left: 48px;
+      z-index: 9999;
+      font-family: var(--font-display);
+      font-size: 38px; font-weight: 950; font-style: italic;
+      letter-spacing: -3px; color: var(--pure-white);
+      text-decoration: none; line-height: 1;
+      transition: transform 0.2s ease;
+    }
+    .nav__logo:active { transform: scale(0.95); }
+    .nav__logo span { 
+      color: var(--orange); font-style: normal; font-size: 15px;
+      vertical-align: top; letter-spacing: 0; margin-left: 4px;
+    }
+    .nav__logo-spacer {
+      font-family: var(--font-display);
+      font-size: 38px; font-weight: 950; font-style: italic;
+      letter-spacing: -3px; visibility: hidden; pointer-events: none;
+    }
+
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 24px 48px; 
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--black); 
+    }
+    
+    .nav__links { display: flex; gap: 40px; list-style: none; }
+    .nav__links a {
+      font-size: 14px; font-weight: 700; letter-spacing: 0.05em;
+      text-transform: uppercase; color: var(--pure-white);
+      position: relative; padding-bottom: 4px; transition: color 0.3s var(--ease);
+    }
+    .nav__links a::after {
+      content: ''; position: absolute; bottom: 0; left: 0;
+      width: 0; height: 1px; background: var(--orange); transition: width 0.4s var(--ease);
+    }
+    .nav__links a:hover { color: var(--orange); }
+    .nav__links a:hover::after { width: 100%; }
+
+    .nav__actions { 
+      display: flex; align-items: center; gap: 12px; 
+      position: relative;
+      z-index: 101;
+    }
+
+    .nav__login {
+      font-size: 14px; font-weight: 700; letter-spacing: 0.05em;
+      text-transform: uppercase; color: var(--pure-white);
+      border: 1px solid rgba(255,255,255,0.4); padding: 10px 24px;
+      transition: all 0.3s var(--ease); cursor: pointer;
+      background: transparent; font-family: var(--font-body); border-radius: 14px;
+    }
+    .nav__login:hover, .nav__login:active { 
+      border-color: var(--pure-white); background: var(--pure-white); 
+      color: var(--black); transform: scale(0.96);
+    }
+
+    .nav__cta {
+      font-size: 14px; font-weight: 700; letter-spacing: 0.05em;
+      text-transform: uppercase; color: var(--black);
+      border: 1px solid var(--orange); background: var(--orange); padding: 10px 24px;
+      transition: background 0.3s var(--ease), color 0.3s var(--ease), transform 0.2s ease;
+      cursor: pointer; font-family: var(--font-body); border-radius: 14px;
+    }
+    .nav__cta:hover, .nav__cta:active { 
+      background: transparent; color: var(--orange); transform: scale(0.96);
+    }
+
+    .nav__profile {
+      display: none;
+      font-size: 14px; font-weight: 700; letter-spacing: 0.05em;
+      text-transform: uppercase; color: var(--black);
+      border: 1px solid var(--orange); background: var(--orange); padding: 10px 24px;
+      transition: all 0.3s var(--ease); cursor: pointer;
+      font-family: var(--font-body); border-radius: 14px;
+    }
+    .nav__profile:hover, .nav__profile:active {
+      background: transparent; color: var(--orange); transform: scale(0.96);
+    }
+
+    .nav__burger {
+      display: none; background: transparent; border: none;
+      color: var(--pure-white); cursor: pointer; padding: 8px;
+      z-index: 1001; transition: transform 0.2s ease;
+    }
+    .nav__burger:active { transform: scale(0.9); }
+    .nav__burger svg { width: 28px; height: 28px; stroke: currentColor; stroke-width: 2; fill: none; }
+
+    /* ============================================================
+       МОБИЛЬНОЕ МЕНЮ
+       ============================================================ */
+    .mobile-menu {
+      position: fixed; inset: 0; background: var(--black); z-index: 999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease;
+      pointer-events: none;
+    }
+    .mobile-menu.active { opacity: 1; visibility: visible; pointer-events: auto; }
+    .mobile-menu__links { list-style: none; display: flex; flex-direction: column; gap: 40px; text-align: center; margin-bottom: 40px; }
+    
+    .mobile-menu__links a {
+      display: block;
+      font-size: 32px; font-weight: 950; font-style: italic; text-transform: uppercase;
+      color: var(--pure-white); letter-spacing: -1px; transition: color 0.3s ease, transform 0.2s ease;
+    }
+    .mobile-menu__links a:hover, .mobile-menu__links a:active { color: var(--orange); transform: scale(0.95); }
+
+    /* Кнопка профиля в мобильном меню */
+    .mobile-auth-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 16px 48px;
+      border: 1px solid var(--orange);
+      background: var(--orange);
+      color: var(--black);
+      cursor: pointer;
+      font-family: var(--font-body);
+      border-radius: 16px;
+      transition: background 0.3s var(--ease), color 0.3s var(--ease), transform 0.2s ease;
+    }
+    .mobile-auth-btn:active { transform: scale(0.96); }
+
+    @media (max-width: 768px) {
+      .nav { padding: 20px 24px; }
+      .nav__logo { top: 20px; left: 24px; font-size: 28px; }
+      .nav__logo-spacer { display: none; }
+      .nav__links { display: none; }
+      .nav__burger { display: block; }
+      .nav__login { display: none; }
+      
+      .nav { justify-content: flex-end; }
+      .nav__actions { gap: 8px; }
+      .nav__cta, .nav__profile { padding: 8px 16px; font-size: 12px; }
+    }
+
+    /* ============================================================
+       HERO
+       ============================================================ */
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      justify-content: center; padding: 0 48px; position: relative; overflow: hidden;
+    }
+    .hero > * { position: relative; z-index: 2; }
+
+    .hero__overline {
+      font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--orange); margin-bottom: 32px; display: flex; align-items: center; gap: 10px;
+    }
+    .hero__overline::before {
+      content: ''; width: 7px; height: 7px; background: var(--orange);
+      border-radius: 50%; flex-shrink: 0;
+    }
+
+    .hero__title {
+      font-family: var(--font-display); font-size: clamp(42px, 9vw, 120px); 
+      font-weight: 950; font-style: italic; line-height: 0.95; letter-spacing: -4px; 
+      max-width: 14ch; color: var(--white); text-transform: uppercase;
+      word-wrap: break-word; overflow-wrap: break-word;
+    }
+    .hero__title em { font-style: italic; font-weight: 950; color: var(--orange); }
+    .hero__subtitle { margin-top: 40px; max-width: 42ch; font-size: 1rem; color: #b2b2b2; line-height: 1.7; }
+    .hero__actions { margin-top: 48px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+      font-size: 14px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 18px 32px; border: 1px solid var(--orange); background: var(--orange);
+      color: var(--black); cursor: pointer; font-family: var(--font-body); border-radius: 16px;
+      transition: background 0.3s var(--ease), color 0.3s var(--ease), transform 0.2s ease;
+    }
+    .btn:hover { background: transparent; color: var(--orange); }
+    .btn:active { transform: scale(0.96); }
+    .btn--ghost { background: transparent; border-color: rgba(255,255,255,0.3); color: var(--light-gray); font-weight: 700; }
+    .btn--ghost:hover { border-color: var(--orange); background: transparent; color: var(--orange); }
+
+    @media (max-width: 768px) {
+      .hero { padding: 0 24px; }
+      .hero__title { letter-spacing: -2px; font-size: clamp(36px, 11vw, 60px); max-width: 100%; }
+      .hero__subtitle { margin-top: 24px; }
+      .hero__actions { margin-top: 32px; gap: 16px; }
+      .btn { width: 100%; }
+    }
+
+    /* ============================================================
+       SECTION SHARED
+       ============================================================ */
+    .section { padding: 140px 48px; position: relative; }
+    .section--bordered { border-top: 1px solid rgba(255,255,255,0.05); }
+    .section__label { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--orange); margin-bottom: 24px; }
+    .section__title {
+      font-family: var(--font-display); font-size: clamp(40px, 6vw, 90px); font-weight: 950;
+      font-style: italic; line-height: 0.95; letter-spacing: -3px; max-width: 16ch;
+      text-transform: uppercase; word-wrap: break-word; overflow-wrap: break-word;
+    }
+    .section__title em { font-style: italic; font-weight: 950; color: var(--orange); }
+
+    @media (max-width: 768px) {
+      .section { padding: 100px 24px; }
+      .section__title { letter-spacing: -1.5px; }
+    }
+
+    /* ============================================================
+       SERVICES
+       ============================================================ */
+    .services__grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+      background: rgba(255,255,255,0.05); margin-top: 80px;
+      border: 1px solid rgba(255,255,255,0.05); border-radius: 22px; overflow: hidden;
+    }
+    .service-card {
+      display: flex; flex-direction: column; height: 100%; background: var(--black); 
+      padding: 56px 40px; position: relative; overflow: hidden; cursor: pointer;
+      transition: background 0.4s var(--ease), transform 0.2s ease;
+    }
+    .service-card::before {
+      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: linear-gradient(180deg, rgba(255,92,0,0.05) 0%, transparent 100%);
+      opacity: 0; transition: opacity 0.4s var(--ease);
+    }
+    .service-card::after {
+      content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px;
+      background: var(--orange); transform: scaleX(0); transform-origin: left;
+      transition: transform 0.4s var(--ease);
+    }
+    .service-card:hover { background: #111; }
+    .service-card:hover::before { opacity: 1; }
+    .service-card:hover::after { transform: scaleX(1); }
+    .service-card:active { transform: scale(0.98); background: #111; }
+    .service-card:active::after { transform: scaleX(1); }
+
+    .service-card__index { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--orange); margin-bottom: 48px; }
+    .service-card__title {
+      font-family: var(--font-display); font-size: 28px; font-weight: 950; font-style: italic;
+      margin-bottom: 16px; line-height: 1.2; letter-spacing: -1px; text-transform: uppercase; min-height: 68px; 
+    }
+    .service-card__text { font-size: 0.95rem; color: #aaa; line-height: 1.7; margin-bottom: 32px; flex-grow: 1; }
+    .service-card__price {
+      margin-top: auto; font-size: 14px; font-weight: 700; letter-spacing: 0.05em;
+      color: var(--orange); border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;
+    }
+
+    @media (max-width: 1024px) { .services__grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 640px) {
+      .services__grid { grid-template-columns: 1fr; border-radius: 0; }
+      .service-card { padding: 40px 28px; }
+      .service-card__title { min-height: auto; }
+    }
+
+    /* ============================================================
+       PHILOSOPHY / PROCESS / CTA / FOOTER
+       ============================================================ */
+    .manifesto { display: grid; grid-template-columns: 1fr 1.2fr; gap: 80px; align-items: start; position: relative; }
+    .manifesto__text { font-size: 1.1rem; line-height: 1.8; color: var(--light-gray); font-weight: 400; }
+    .manifesto__text strong { color: var(--white); font-weight: 700; }
+    .manifesto__stats { display: flex; flex-direction: column; gap: 40px; margin-top: 48px; }
+    .stat { border-top: 1px solid rgba(255,255,255,0.05); padding-top: 24px; }
+    .stat__number { font-family: var(--font-display); font-size: 48px; font-weight: 950; font-style: italic; line-height: 1; letter-spacing: -3px; color: var(--orange); }
+    .stat__label { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); margin-top: 8px; }
+    @media (max-width: 900px) { .manifesto { grid-template-columns: 1fr; gap: 48px; } }
+
+    .process__steps { margin-top: 80px; display: flex; flex-direction: column; }
+    .process-step {
+      display: grid; grid-template-columns: 80px 1fr 1.2fr; gap: 40px;
+      padding: 48px 0; border-top: 1px solid rgba(255,255,255,0.05);
+      align-items: start; transition: padding 0.3s var(--ease);
+    }
+    .process-step:last-child { border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .process-step:hover .process-step__num { color: var(--orange); }
+    .process-step:hover .process-step__title { color: var(--orange); }
+    .process-step__num { font-family: var(--font-display); font-size: 48px; font-weight: 900; color: var(--gray); line-height: 1; letter-spacing: -3px; transition: color 0.3s var(--ease); }
+    .process-step__title { font-family: var(--font-display); font-size: 21px; font-weight: 950; font-style: italic; text-transform: uppercase; letter-spacing: -0.5px; transition: color 0.3s var(--ease); }
+    .process-step__desc { font-size: 15px; color: #aaa; line-height: 1.8; padding-top: 6px; }
+    @media (max-width: 768px) { .process-step { grid-template-columns: 1fr; gap: 12px; padding: 32px 0; } }
+
+    .cta { padding: 140px 48px; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); position: relative; overflow: hidden; }
+    .cta__title { font-family: var(--font-display); font-size: clamp(40px, 6vw, 90px); font-weight: 950; font-style: italic; line-height: 0.95; letter-spacing: -3px; max-width: 18ch; margin: 0 auto; position: relative; text-transform: uppercase; word-wrap: break-word; overflow-wrap: break-word; }
+    .cta__title em { font-style: italic; font-weight: 950; color: var(--orange); }
+    .cta__text { margin: 32px auto 0; max-width: 44ch; font-size: 1rem; color: #aaa; position: relative; }
+    .cta__btn { margin-top: 48px; position: relative; }
+
+    .footer { padding: 48px; border-top: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px; }
+    .footer__logo { font-family: var(--font-display); font-size: 38px; font-weight: 950; font-style: italic; letter-spacing: -3px; }
+    .footer__logo span { color: var(--orange); font-style: normal; font-size: 15px; vertical-align: top; letter-spacing: 0; margin-left: 4px; }
+    .footer__copy { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: var(--gray); text-transform: uppercase; }
+    .footer__links { display: flex; gap: 32px; }
+    .footer__links a { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--gray); transition: color 0.3s var(--ease); }
+    .footer__links a:hover, .footer__links a:active { color: var(--orange); }
+    @media (max-width: 768px) { .cta { padding: 100px 24px; } .cta__title { letter-spacing: -1.5px; } .footer { padding: 32px 24px; flex-direction: column; align-items: flex-start; } }
+
+    /* ============================================================
+       MODALS
+       ============================================================ */
+    .modal {
+      position: fixed; inset: 0; z-index: 20000; display: flex; align-items: center; justify-content: center;
+      background: rgba(10, 10, 10, 0.85); opacity: 0; visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease; padding: 20px;
+      pointer-events: none;
+    }
+    .modal.active { opacity: 1; visibility: visible; pointer-events: auto; }
+    
+    .modal__content {
+      background: #111111; border: 1px solid #2a2a2a; padding: 32px; width: 100%; max-width: 400px; 
+      position: relative; transform: translateY(15px) scale(0.98);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.8); border-radius: 24px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal.active .modal__content { transform: translateY(0) scale(1); }
+    
+    .modal__close {
+      position: absolute; top: 16px; right: 16px; background: none; border: none;
+      color: var(--gray); font-size: 1.5rem; line-height: 1; cursor: pointer;
+      transition: color 0.3s ease, transform 0.2s ease;
+    }
+    .modal__close:hover, .modal__close:active { color: var(--orange); transform: rotate(90deg); }
+
+    .modal__step { display: none; }
+    .modal__step.active { display: block; animation: slideUp 0.4s ease-out; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .modal__title { font-family: var(--font-display); font-size: 1.8rem; font-weight: 950; font-style: italic; text-transform: uppercase; letter-spacing: -1px; margin-bottom: 8px; color: var(--white); }
+    .modal__subtitle { font-size: 0.9rem; color: var(--gray); margin-bottom: 24px; }
+
+    .modal__services { display: flex; flex-direction: column; gap: 10px; }
+    .modal__service-btn {
+      background: #0a0a0a; border: 1px solid #2a2a2a; color: var(--white);
+      padding: 16px; text-align: left; font-family: var(--font-body); font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: all 0.3s ease; display: flex; justify-content: space-between;
+      align-items: center; border-radius: 12px;
+    }
+    .modal__service-btn:hover, .modal__service-btn:active { border-color: var(--orange); background: #151515; transform: scale(0.98); }
+    .modal__service-btn .price { color: var(--orange); font-size: 0.9rem; font-weight: 700; }
+
+    .modal__form { display: flex; flex-direction: column; gap: 12px; }
+    .modal__input {
+      background: #0a0a0a; border: 1px solid #2a2a2a; padding: 14px 16px; color: var(--white);
+      font-family: var(--font-body); font-size: 1rem; outline: none;
+      transition: border-color 0.3s ease; border-radius: 12px; width: 100%;
+    }
+    .modal__input:focus { border-color: var(--orange); }
+    .modal__input::placeholder { color: var(--gray); }
+    
+    .modal__datetime-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal__form .btn { width: 100%; margin-top: 8px; padding: 14px 20px; }
+
+    .auth-switch { text-align: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.05); }
+    .auth-switch__text { font-size: 0.9rem; color: var(--gray); display: block; margin-bottom: 12px; }
+    .btn--register { width: 100%; background: transparent; border: 1px solid rgba(255,255,255,0.1); color: var(--light-gray); font-weight: 700; padding: 12px; }
+    .btn--register:hover, .btn--register:active { border-color: var(--orange); color: var(--orange); transform: scale(0.98); }
+
+    /* PROFILE MODAL */
+    .profile-welcome { font-size: 1rem; color: #aaa; margin-bottom: 20px; }
+    .profile-welcome span { color: var(--white); font-weight: 700; }
+    
+    .booking-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; max-height: 300px; overflow-y: auto; padding-right: 8px; }
+    .booking-list::-webkit-scrollbar { width: 4px; }
+    .booking-list::-webkit-scrollbar-track { background: #111; }
+    .booking-list::-webkit-scrollbar-thumb { background: var(--orange); border-radius: 4px; }
+
+    .booking-item {
+      background: #0a0a0a; border: 1px solid #2a2a2a; border-left: 3px solid var(--orange);
+      border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .booking-item__service { font-weight: 700; font-size: 1rem; color: var(--white); }
+    .booking-item__datetime { font-size: 0.85rem; color: #aaa; }
+    .booking-item__datetime span { color: var(--orange); font-weight: 700; }
+    .empty-bookings { color: var(--gray); text-align: center; font-size: 0.95rem; padding: 20px 0; }
+    
+    .btn--logout { width: 100%; background: transparent; border-color: rgba(255,255,255,0.2); color: var(--light-gray); }
+    .btn--logout:hover, .btn--logout:active { border-color: #ff3b30; color: #ff3b30; }
+  </style>
+</head>
+<body>
+
+  <div class="toast" id="toast">
+    <div class="toast__title">Запись создана!</div>
+    <div class="toast__text" id="toastText">Вы успешно записаны.</div>
+  </div>
+
+  <a href="#" class="nav__logo">FLIP<span>E</span>R</a>
+
+  <!-- МОБИЛЬНОЕ МЕНЮ -->
+  <div class="mobile-menu" id="mobileMenu">
+    <ul class="mobile-menu__links">
+      <li><a href="#services" class="mobile-link">Услуги</a></li>
+      <li><a href="#philosophy" class="mobile-link">Философия</a></li>
+      <li><a href="#process" class="mobile-link">Процесс</a></li>
+    </ul>
+    
+    <!-- Кнопка профиля/входа для мобильных -->
+    <button class="mobile-auth-btn" id="mobileAuthBtn" type="button">Войти</button>
+  </div>
+
+  <nav class="nav">
+    <div class="nav__logo-spacer">FLIP<span>E</span>R</div>
+    <ul class="nav__links">
+      <li><a href="#services">Услуги</a></li>
+      <li><a href="#philosophy">Философия</a></li>
+      <li><a href="#process">Процесс</a></li>
+    </ul>
+    
+    <div class="nav__actions">
+      <button class="nav__login" id="loginBtn" type="button">Войти</button>
+      <button class="nav__cta" id="openModalBtnNav" type="button">Записаться</button>
+      <button class="nav__profile" id="profileBtn" type="button">Профиль</button>
+      
+      <button class="nav__burger" id="burgerBtn" type="button">
+        <svg viewBox="0 0 24 24">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <header class="hero" id="hero">
+    <p class="hero__overline reveal">Auto Service / Est. 2018</p>
+    <h1 class="hero__title reveal delay-1">
+      Инженерная точность <em>в каждой детали.</em>
+    </h1>
+    <p class="hero__subtitle reveal delay-2">
+      FLIPER — не просто автосервис. Это пространство, где автомобиль возвращается к своему идеальному состоянию. Без лишних слов. Без компромиссов.
+    </p>
+    <div class="hero__actions reveal delay-3">
+      <button class="btn" id="openModalBtnHero" type="button">Записаться на сервис</button>
+      <a href="#services" class="btn btn--ghost" id="scrollToServicesBtn">Смотреть услуги</a>
+    </div>
+  </header>
+
+  <section class="section section--bordered" id="services">
+    <p class="section__label reveal">01 — Services</p>
+    <h2 class="section__title reveal delay-1">
+      Характер <em>в деталях.</em>
+    </h2>
+
+    <div class="services__grid">
+      <article class="service-card reveal" data-service="Диагностика">
+        <div class="service-card__index">01</div>
+        <h3 class="service-card__title">Диагностика</h3>
+        <p class="service-card__text">
+          Компьютерная и инструментальная диагностика всех систем. Только факты, без догадок.
+        </p>
+        <div class="service-card__price">от 3 500 ₽</div>
+      </article>
+
+      <article class="service-card reveal delay-1" data-service="Техническое обслуживание">
+        <div class="service-card__index">02</div>
+        <h3 class="service-card__title">Техническое обслуживание</h3>
+        <p class="service-card__text">
+          Регламентные работы по заводским стандартам. Оригинальные расходники или аналоги по согласованию.
+        </p>
+        <div class="service-card__price">от 8 000 ₽</div>
+      </article>
+
+      <article class="service-card reveal delay-2" data-service="Детейлинг">
+        <div class="service-card__index">03</div>
+        <h3 class="service-card__title">Детейлинг</h3>
+        <p class="service-card__text">
+          Полировка, керамика, химчистка. Возвращаем глубину цвета и ощущение нового автомобиля.
+        </p>
+        <div class="service-card__price">от 12 000 ₽</div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section section--bordered" id="philosophy">
+    <div class="manifesto">
+      <div>
+        <p class="section__label reveal">02 — Philosophy</p>
+        <h2 class="section__title reveal delay-1">
+          Меньше слов. <em>Больше смысла.</em>
+        </h2>
+      </div>
+      <div class="manifesto__text reveal delay-2">
+        <p>
+          <strong>FLIPER — это не про скорость любой ценой.</strong> Это про предсказуемый результат, который можно измерить. Каждый автомобиль получает столько времени, сколько требуется для работы, а не для отчёта.
+        </p>
+        <p style="margin-top: 24px;">
+          Мы не добавляем «маркетинговых» услуг. Только то, что действительно влияет на ресурс, безопасность и внешний вид вашего автомобиля.
+        </p>
+        <div class="manifesto__stats">
+          <div class="stat">
+            <div class="stat__number">7</div>
+            <div class="stat__label">лет практики</div>
+          </div>
+          <div class="stat">
+            <div class="stat__number">1200</div>
+            <div class="stat__label">автомобилей обслужено</div>
+          </div>
+          <div class="stat">
+            <div class="stat__number">98</div>
+            <div class="stat__label">% возвращаются</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--bordered" id="process">
+    <p class="section__label reveal">03 — Process</p>
+    <h2 class="section__title reveal delay-1">
+      Понятный путь. <em>Чистый результат.</em>
+    </h2>
+
+    <div class="process__steps">
+      <div class="process-step reveal">
+        <div class="process-step__num">01</div>
+        <div class="process-step__title">Заявка</div>
+        <div class="process-step__desc">
+          Оставьте заявку на сайте или позвоните. Мы уточним задачу и предложим удобное время.
+        </div>
+      </div>
+      <div class="process-step reveal delay-1">
+        <div class="process-step__num">02</div>
+        <div class="process-step__title">Диагностика</div>
+        <div class="process-step__desc">
+          Проводим осмотр и согласовываем объём работ. Стоимость и сроки известны до начала.
+        </div>
+      </div>
+      <div class="process-step reveal delay-2">
+        <div class="process-step__num">03</div>
+        <div class="process-step__title">Работа</div>
+        <div class="process-step__desc">
+          Мастер выполняет работы по регламенту. Вы получаете фотоотчёт на каждом этапе.
+        </div>
+      </div>
+      <div class="process-step reveal delay-3">
+        <div class="process-step__num">04</div>
+        <div class="process-step__title">Выдача</div>
+        <div class="process-step__desc">
+          Проверяем результат вместе с вами. Даём рекомендации по дальнейшему обслуживанию.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" id="contact">
+    <h2 class="cta__title reveal">
+      Ваш автомобиль <em>заслуживает большего.</em>
+    </h2>
+    <p class="cta__text reveal delay-1">
+      Запишитесь на сервис. Мы свяжемся в течение 15 минут в рабочее время.
+    </p>
+    <button class="btn cta__btn reveal delay-2" id="openModalBtnCta" type="button">+7 (999) 000-00-00</button>
+  </section>
+
+  <footer class="footer">
+    <div class="footer__logo">FLIP<span>E</span>R</div>
+    <div class="footer__copy">© 2026 Fliper Auto Service. Все права защищены.</div>
+    <div class="footer__links">
+      <a href="#">Telegram</a>
+      <a href="#">WhatsApp</a>
+      <a href="#">Москва</a>
+    </div>
+  </footer>
+
+  <!-- МОДАЛКИ -->
+  <div class="modal" id="bookingModal">
+    <div class="modal__content">
+      <button class="modal__close" id="closeModalBtn" type="button">&times;</button>
+
+      <div class="modal__step active" id="stepServices">
+        <h3 class="modal__title">Выберите услугу</h3>
+        <p class="modal__subtitle">На какой сервис хотите записаться?</p>
+        <div class="modal__services">
+          <button class="modal__service-btn" data-service="Диагностика" type="button">
+            <span>Диагностика</span>
+            <span class="price">от 3 500 ₽</span>
+          </button>
+          <button class="modal__service-btn" data-service="Техническое обслуживание" type="button">
+            <span>ТО</span>
+            <span class="price">от 8 000 ₽</span>
+          </button>
+          <button class="modal__service-btn" data-service="Детейлинг" type="button">
+            <span>Детейлинг</span>
+            <span class="price">от 12 000 ₽</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal__step" id="stepDateTime">
+        <h3 class="modal__title">Дата и время</h3>
+        <p class="modal__subtitle">Услуга: <strong id="dateTimeServiceName" style="color:var(--orange)"></strong></p>
+        <form class="modal__form" id="dateTimeForm">
+          <div class="modal__datetime-grid">
+            <input type="date" id="bookingDate" class="modal__input" required>
+            <input type="time" id="bookingTime" class="modal__input" required>
+          </div>
+          <button type="submit" class="btn">Продолжить</button>
+        </form>
+      </div>
+
+      <div class="modal__step" id="stepAuth">
+        <h3 class="modal__title">Ваши контакты</h3>
+        <p class="modal__subtitle">Чтобы завершить запись на <strong id="selectedServiceName" style="color:var(--orange)"></strong>, оставьте данные.</p>
+        <form class="modal__form" id="authForm">
+          <input type="text" class="modal__input" placeholder="Ваше имя" required>
+          <input type="email" class="modal__input" placeholder="Почта (Email)" required>
+          <input type="tel" class="modal__input" placeholder="Номер телефона" required>
+          <button type="submit" class="btn">Завершить запись</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="loginModal">
+    <div class="modal__content">
+      <button class="modal__close" id="closeLoginModalBtn" type="button">&times;</button>
+
+      <div class="modal__step active" id="loginStep">
+        <h3 class="modal__title">Вход</h3>
+        <p class="modal__subtitle">Введите имя, почту и пароль.</p>
+        
+        <form class="modal__form" id="loginForm">
+          <input type="text" class="modal__input" id="loginName" placeholder="Ваше имя" required>
+          <input type="email" class="modal__input" id="loginEmail" placeholder="Почта (Email)" required>
+          <input type="password" class="modal__input" id="loginPassword" placeholder="Пароль" required>
+          
+          <button type="submit" class="btn">Войти</button>
+          
+          <div class="auth-switch">
+            <span class="auth-switch__text">Если нет аккаунта, то</span>
+            <button type="button" class="btn btn--register" id="goToRegisterBtn">Зарегистрироваться</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal__step" id="registerStep">
+        <h3 class="modal__title">Регистрация</h3>
+        <p class="modal__subtitle">Введите свою почту, имя и пароль.</p>
+        
+        <form class="modal__form" id="registerForm">
+          <input type="text" class="modal__input" id="regName" placeholder="Ваше имя" required>
+          <input type="email" class="modal__input" id="regEmail" placeholder="Почта (Email)" required>
+          <input type="password" class="modal__input" id="regPassword" placeholder="Пароль" required>
+          
+          <button type="submit" class="btn">Зарегистрироваться</button>
+          
+          <div class="auth-switch">
+            <span class="auth-switch__text">Уже есть аккаунт?</span>
+            <button type="button" class="btn btn--register" id="goToLoginBtn">Войти</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="profileModal">
+    <div class="modal__content">
+      <button class="modal__close" id="closeProfileModalBtn" type="button">&times;</button>
+      
+      <h3 class="modal__title">Личный кабинет</h3>
+      <p class="profile-welcome" id="profileWelcome">Добро пожаловать!</p>
+      
+      <div class="booking-list" id="bookingList"></div>
+
+      <button class="btn btn--logout" id="logoutBtn" type="button">Выйти из аккаунта</button>
+    </div>
+  </div>
+
+  <script>
+    function getUser() {
+      try {
+        const str = localStorage.getItem('fliper_user');
+        return str ? JSON.parse(str) : null;
+      } catch (e) { return null; }
+    }
+
+    function saveUser(user) {
+      try { localStorage.setItem('fliper_user', JSON.stringify(user)); } catch (e) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      
+      function disableScroll() {
+        document.body.classList.add('no-scroll');
+        document.documentElement.classList.add('no-scroll');
+      }
+
+      function enableScroll() {
+        document.body.classList.remove('no-scroll');
+        document.documentElement.classList.remove('no-scroll');
+      }
+
+      // Анимации
+      if ('IntersectionObserver' in window) {
+        const observerOptions = { root: null, rootMargin: '0px', threshold: 0.15 };
+        const observer = new IntersectionObserver((entries, observer) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, observerOptions);
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+      } else {
+        document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-visible'));
+      }
+
+      // Блокировка прошлых дат
+      function setMinDate() {
+        const dateInput = document.getElementById('bookingDate');
+        if (dateInput) {
+          const today = new Date();
+          const yyyy = today.getFullYear();
+          const mm = String(today.getMonth() + 1).padStart(2, '0');
+          const dd = String(today.getDate()).padStart(2, '0');
+          dateInput.setAttribute('min', `${yyyy}-${mm}-${dd}`);
+        }
+      }
+      setMinDate();
+
+      // Шапка и мобильная кнопка
+      const loginBtn = document.getElementById('loginBtn');
+      const profileBtn = document.getElementById('profileBtn');
+      const openModalBtnNav = document.getElementById('openModalBtnNav');
+      const mobileAuthBtn = document.getElementById('mobileAuthBtn');
+      
+      function updateHeaderUI() {
+        const user = getUser();
+        if (user) {
+          loginBtn.style.display = 'none';
+          openModalBtnNav.style.display = 'none';
+          profileBtn.style.display = 'inline-flex';
+          if (mobileAuthBtn) mobileAuthBtn.textContent = 'Профиль';
+        } else {
+          loginBtn.style.display = ''; 
+          openModalBtnNav.style.display = ''; 
+          profileBtn.style.display = 'none';
+          if (mobileAuthBtn) mobileAuthBtn.textContent = 'Войти';
+        }
+      }
+      updateHeaderUI();
+
+      // Мобильное меню
+      const burgerBtn = document.getElementById('burgerBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      const mobileLinks = document.querySelectorAll('.mobile-link');
+
+      function closeMobileMenu() {
+        if (mobileMenu && mobileMenu.classList.contains('active')) {
+          mobileMenu.classList.remove('active');
+          enableScroll();
+        }
+      }
+
+      if (burgerBtn && mobileMenu) {
+        burgerBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          const isActive = mobileMenu.classList.contains('active');
+          if (isActive) {
+            closeMobileMenu();
+          } else {
+            mobileMenu.classList.add('active');
+            disableScroll();
+          }
+        });
+      }
+
+      mobileLinks.forEach(link => {
+        link.addEventListener('click', closeMobileMenu);
+      });
+
+      // Уведомления
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      let toastTimeout;
+
+      function showToast(service, date, time) {
+        toastText.innerHTML = `Вы записаны на <strong>${service}</strong><br>${date} в ${time}`;
+        toast.classList.add('show');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.remove('show'), 10000);
+      }
+
+      // Плавный скролл
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          const targetId = this.getAttribute('href');
+          if (targetId === '#') return;
+          
+          const targetElement = document.querySelector(targetId);
+          if (targetElement) {
+            enableScroll(); 
+            closeMobileMenu();
+            const headerOffset = 90;
+            const elementPosition = targetElement.getBoundingClientRect().top;
+            const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+            window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+          }
+        });
+      });
+
+      // Элементы модалок
+      const bookingModal = document.getElementById('bookingModal');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const loginModal = document.getElementById('loginModal');
+      const closeLoginModalBtn = document.getElementById('closeLoginModalBtn');
+      const profileModal = document.getElementById('profileModal');
+      const closeProfileModalBtn = document.getElementById('closeProfileModalBtn');
+
+      function closeAllModals() {
+        if (bookingModal) bookingModal.classList.remove('active');
+        if (loginModal) loginModal.classList.remove('active');
+        if (profileModal) profileModal.classList.remove('active');
+        enableScroll();
+      }
+
+      // --- МОДАЛКА ЗАПИСИ ---
+      const stepServices = document.getElementById('stepServices');
+      const stepDateTime = document.getElementById('stepDateTime');
+      const stepAuth = document.getElementById('stepAuth');
+      const dateTimeServiceName = document.getElementById('dateTimeServiceName');
+      const selectedServiceName = document.getElementById('selectedServiceName');
+      const dateTimeForm = document.getElementById('dateTimeForm');
+      const authForm = document.getElementById('authForm');
+      let currentService = '';
+      let currentDate = '';
+      let currentTime = '';
+
+      function showStep(stepElement) {
+        [stepServices, stepDateTime, stepAuth].forEach(step => step.classList.remove('active'));
+        if (stepElement) stepElement.classList.add('active');
+      }
+
+      function openBookingModal(startWithService = null) {
+        closeAllModals();
+        if (!bookingModal) return;
+        bookingModal.classList.add('active');
+        disableScroll();
+        setMinDate();
+
+        if (startWithService) {
+          currentService = startWithService;
+          dateTimeServiceName.textContent = currentService;
+          showStep(stepDateTime);
+        } else {
+          showStep(stepServices);
+        }
+      }
+
+      document.getElementById('openModalBtnHero').addEventListener('click', () => openBookingModal());
+      document.getElementById('openModalBtnCta').addEventListener('click', () => openBookingModal());
+      openModalBtnNav.addEventListener('click', () => openBookingModal());
+
+      document.querySelectorAll('.service-card').forEach(card => {
+        card.addEventListener('click', function() {
+          openBookingModal(this.dataset.service);
+        });
+      });
+
+      document.querySelectorAll('.modal__service-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          currentService = this.dataset.service;
+          dateTimeServiceName.textContent = currentService;
+          showStep(stepDateTime);
+        });
+      });
+
+      if (dateTimeForm) {
+        dateTimeForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          currentDate = document.getElementById('bookingDate').value;
+          currentTime = document.getElementById('bookingTime').value;
+          if (!currentDate || !currentTime) return;
+
+          const dateObj = new Date(currentDate);
+          const formattedDate = dateObj.toLocaleDateString('ru-RU');
+          
+          const user = getUser() || { name: 'Гость', email: 'guest' };
+          
+          const bookings = JSON.parse(localStorage.getItem('fliper_bookings') || '[]');
+          bookings.push({ 
+            service: currentService, 
+            date: formattedDate, 
+            time: currentTime, 
+            userName: user.name,
+            userEmail: user.email
+          });
+          localStorage.setItem('fliper_bookings', JSON.stringify(bookings));
+
+          if (getUser()) {
+            closeAllModals();
+            showToast(currentService, formattedDate, currentTime);
+          } else {
+            selectedServiceName.textContent = currentService;
+            showStep(stepAuth);
+          }
+        });
+      }
+
+      // --- МОДАЛКА ВХОДА / РЕГИСТРАЦИИ ---
+      const loginStep = document.getElementById('loginStep');
+      const registerStep = document.getElementById('registerStep');
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const goToRegisterBtn = document.getElementById('goToRegisterBtn');
+      const goToLoginBtn = document.getElementById('goToLoginBtn');
+
+      function openLoginModal() {
+        closeAllModals();
+        if (!loginModal) return;
+        loginModal.classList.add('active');
+        disableScroll();
+        loginStep.classList.add('active');
+        registerStep.classList.remove('active');
+      }
+
+      loginBtn.addEventListener('click', openLoginModal);
+
+      if (goToRegisterBtn) {
+        goToRegisterBtn.addEventListener('click', () => {
+          loginStep.classList.remove('active');
+          registerStep.classList.add('active');
+        });
+      }
+
+      if (goToLoginBtn) {
+        goToLoginBtn.addEventListener('click', () => {
+          registerStep.classList.remove('active');
+          loginStep.classList.add('active');
+        });
+      }
+
+      // --- МОДАЛКА ПРОФИЛЯ ---
+      const logoutBtn = document.getElementById('logoutBtn');
+      const bookingList = document.getElementById('bookingList');
+      const profileWelcome = document.getElementById('profileWelcome');
+
+      function renderBookings() {
+        const user = getUser();
+        if (!user) return;
+        
+        profileWelcome.innerHTML = `Добро пожаловать, <span>${user.name}</span>!`;
+        const allBookings = JSON.parse(localStorage.getItem('fliper_bookings') || '[]');
+        
+        const myBookings = allBookings.filter(b => {
+          if (b.userEmail && user.email) return b.userEmail === user.email;
+          return b.userName === user.name || b.user === user.name;
+        });
+        
+        bookingList.innerHTML = '';
+
+        if (myBookings.length === 0) {
+          bookingList.innerHTML = '<div class="empty-bookings">У вас пока нет активных записей.</div>';
+          return;
+        }
+
+        myBookings.slice().reverse().forEach(booking => {
+          const item = document.createElement('div');
+          item.className = 'booking-item';
+          item.innerHTML = `
+            <div class="booking-item__service">${booking.service}</div>
+            <div class="booking-item__datetime">Дата: <span>${booking.date}</span> в <span>${booking.time}</span></div>
+          `;
+          bookingList.appendChild(item);
+        });
+      }
+
+      function openProfileModal() {
+        closeAllModals();
+        renderBookings();
+        if (profileModal) {
+          profileModal.classList.add('active');
+          disableScroll();
+        }
+      }
+
+      // Обработчик мобильной кнопки профиля
+      if (mobileAuthBtn) {
+        mobileAuthBtn.addEventListener('click', () => {
+          closeMobileMenu();
+          const user = getUser();
+          if (user) {
+            openProfileModal();
+          } else {
+            openLoginModal();
+          }
+        });
+      }
+
+      profileBtn.addEventListener('click', openProfileModal);
+
+      // ВАЖНО: Кнопки закрытия
+      if (closeModalBtn) closeModalBtn.addEventListener('click', closeAllModals);
+      if (closeLoginModalBtn) closeLoginModalBtn.addEventListener('click', closeAllModals);
+      if (closeProfileModalBtn) closeProfileModalBtn.addEventListener('click', closeAllModals);
+
+      // Закрытие по клику на фон
+      [bookingModal, loginModal, profileModal].forEach(modal => {
+        if (modal) {
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeAllModals();
+          });
+        }
+      });
+
+      // --- ОБРАБОТЧИКИ ФОРМ ---
+      
+      // ВХОД
+      if (loginForm) {
+        loginForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          const name = document.getElementById('loginName').value;
+          const email = document.getElementById('loginEmail').value;
+          if (name && email) {
+            saveUser({ name: name, email: email });
+            updateHeaderUI();
+            loginForm.reset();
+            openProfileModal(); 
+          }
+        });
+      }
+
+      // РЕГИСТРАЦИЯ
+      if (registerForm) {
+        registerForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          const name = document.getElementById('regName').value;
+          const email = document.getElementById('regEmail').value;
+          if (name && email) {
+            saveUser({ name: name, email: email });
+            updateHeaderUI();
+            registerForm.reset();
+            openProfileModal(); 
+          }
+        });
+      }
+
+      // ЗАПИСЬ (если не был авторизован)
+      if (authForm) {
+        authForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          const nameInput = authForm.querySelector('input[type="text"]').value;
+          const emailInput = authForm.querySelector('input[type="email"]').value;
+          
+          if (nameInput && emailInput) {
+            saveUser({ name: nameInput, email: emailInput });
+            updateHeaderUI();
+            
+            const dateObj = new Date(currentDate);
+            const formattedDate = dateObj.toLocaleDateString('ru-RU');
+            
+            showToast(currentService, formattedDate, currentTime);
+            authForm.reset();
+            openProfileModal(); 
+          }
+        });
+      }
+
+      // ВЫХОД
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+          try { localStorage.removeItem('fliper_user'); } catch (e) {}
+          updateHeaderUI();
+          closeAllModals();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
